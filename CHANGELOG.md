@@ -3,6 +3,66 @@
 All notable changes follow Keep a Changelog. Versions follow Semantic
 Versioning.
 
+## [Unreleased]
+
+### Added
+
+- The Edit/Write hook can now reach a memory through the documents it names
+  in `authority_docs`. Set `doc_catalog` in the memory directory's
+  `config.json` to a JSON file shaped like the one `ownmem trust
+  --catalog-path` reads (`{ "documents": [{ "doc_id", "path" }] }`), and the
+  compiler indexes each resolvable, existing document path as an exact anchor.
+  A hit reports `authorityDocPath` in `matched_fields`, so it never reads as a
+  code match. The anchors are recall-only: they do not enter `code_evidence`,
+  the documents artifact or any trust receipt, so editing a document does not
+  drift the memories that cite it. A document basename is indexed only when no
+  other catalog document shares it, and a moved document is re-anchored on the
+  next compile without touching any memory file. `ownmem health` counts these
+  memories as reachable and reports how many are reachable only this way. In
+  one 348-memory repository this took hook reach from 144 to 197 memories.
+  Without `doc_catalog` nothing changes, and `init --update` keeps the field.
+- Agent identity detection now recognizes Antigravity (`agy`) via its
+  `ANTIGRAVITY_*` environment markers and `ANTIGRAVITY_CONVERSATION_ID`
+  session variable, outranking inherited `CLAUDECODE` / `OWNMEM_AGENT`
+  variables when launched nested, and records `agy` as a first-class agent in
+  observability events and `--host` declarations.
+
+### Fixed
+
+- Reading `test-runs.lock.json` no longer aborts every recall when a multi-machine
+  merge leaves individual result entries pointing at a dropped `run_id` or a
+  mismatched key. Unusable entries are skipped with a once-per-version warning
+  and read honestly as `never-run`, while structural schema corruption still
+  fails closed.
+- Path anchor extraction and path-only query classification now handle
+  bracketed dynamic route segments (`[providerId]`, `[Content_Types].xml`),
+  parenthesized route groups and qualifiers (`(english)`, full-width
+  parentheses), asset scale suffixes (`@2x`), Swift category extensions
+  (`+Send`), and multi-dot basenames (`ModelBrowser.test.tsx`,
+  `firestore.indexes.json`) as one unbroken path anchor. Previously these
+  paths split on brackets, parentheses, `+`, or extra dots, causing Edit/Write
+  hook queries to fall through to `mixed` classification, run every lexical
+  channel, and spike hook latency.
+
+### Changed
+
+- Reduced cold CLI recall latency without changing ranking or trust semantics:
+  - `createMemoryQueryPlanner` builds `fuzzyEntriesByLength` and
+    `ngramTermsByGram` lazily on first channel use instead of eagerly on every
+    snapshot load, saving the upfront build cost on pure-path and
+    natural-language queries.
+  - Use-time trust resolution validates `trust.lock.json` on demand per
+    accessed topic (full receipt chain, digest, and lifecycle checks per
+    candidate) and defers loading both `trust.lock.json` and
+    `test-runs.lock.json` until a candidate actually clears the relevance
+    gates; full-lock validation remains unchanged for `write`, `trust check`,
+    and `audit`.
+  - Code-anchor symbol slicing pre-filters lines with a literal substring check
+    before running declaration regexes and caches file lines per inode identity
+    across multiple symbols in the same file.
+  - Ajv validators for trust and test-execution locks compile lazily on first
+    use.
+
 ## [0.8.2] - 2026-10-11
 
 ### Fixed

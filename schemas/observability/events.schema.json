@@ -29,7 +29,7 @@
     "process": { "$ref": "#/$defs/process" },
     "agent": {
       "description": "Which coding agent produced this row. Orthogonal to the payload's `surface`, which is the entry point: `hook` + `codex` and `hook` + `claude` are the same surface asked by two different agents. Optional rather than required because rows written before this field existed carry no honest answer -- those days really were mixed, and inferring an agent for them would be a guess dressed as data, so reports count them as legacy instead. Every producer in this build writes it.",
-      "enum": ["claude", "grok", "codex", "unknown"]
+      "enum": ["claude", "grok", "codex", "agy", "unknown"]
     },
     "nested": {
       "description": "More than one host's environment markers were present, which happens when one agent launches another. `agent` still follows the innermost-first order, but this flag lets analysis drop the ambiguous rows rather than trust that ordering.",

@@ -23,6 +23,31 @@ host. See [PLUGINS.md](./PLUGINS.md) for per-host refresh steps. After the
 package bump, `init --update` refreshes the in-repo adapters those hosts
 actually follow.
 
+## Moving from 0.8.2 to 0.9.0
+
+No migration step, and `init --update` is not required.
+
+Four behaviour changes are visible after the package bump:
+
+- **Authority-doc hook anchors (opt-in)**: setting `"doc_catalog": "<path>"` in
+  `<memory-dir>/config.json` (pointing to a `{ "documents": [{ "doc_id", "path" }] }`
+  catalog) lets `ownmem compile` index resolvable, existing `authority_docs`
+  paths as recall-only exact anchors so Edit/Write hooks reach memories without
+  code anchors. Hits report `authorityDocPath` in `matched_fields`, and
+  `ownmem health` counts them under `evidence.path_anchor_reach.via_authority_doc`.
+  Without `doc_catalog`, nothing changes; `init --update` preserves the field.
+- **Antigravity (`agy`) agent identity**: OwnMem detects `ANTIGRAVITY_*`
+  environment markers and `ANTIGRAVITY_CONVERSATION_ID`, recording `agy` as a
+  first-class agent in local observability events and session pairing.
+- **Test execution ledger resilience**: a multi-machine merge that leaves
+  orphan `run_id` or mismatched-key entries in `test-runs.lock.json` now warns
+  once and reads those entries as `never-run` instead of aborting recall.
+- **Path classification and cold CLI speed**: dynamic route segments
+  (`[providerId]`, `(english)`), `@2x` asset suffixes, Swift `+Extension.swift`
+  files, and multi-dot basenames (`ModelBrowser.test.tsx`) stay pure path
+  queries, and cold CLI recall builds fuzzy/n-gram lookup maps lazily and
+  validates `trust.lock.json` on demand per accessed topic.
+
 ## Moving from 0.8.1 to 0.8.2
 
 No migration step. Run `ownmem init --check` once: a repository that selected

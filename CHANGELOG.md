@@ -3,7 +3,7 @@
 All notable changes follow Keep a Changelog. Versions follow Semantic
 Versioning.
 
-## [Unreleased]
+## [0.9.0] - 2026-12-05
 
 ### Added
 
